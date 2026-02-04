@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine’s Day Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- GENERAL ---------- */
+body {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  background: linear-gradient(180deg, #ffd6e8, #fff);
+  overflow-x: hidden;
+  color: #5a1a2c;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+/* ---------- FALLING HEARTS ---------- */
+.heart {
+  position: fixed;
+  top: -10px;
+  font-size: 20px;
+  animation: fall linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+/* ---------- ENVELOPE ---------- */
+.envelope-container {
+  display: flex;
+  justify-content: center;
+  margin: 40px 0;
+}
+
+.envelope {
+  width: 320px;
+  height: 220px;
+  background: #fff;
+  border: 2px solid #c97b9f;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.6s;
+}
+
+.envelope.open {
+  transform: translateY(-20px);
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 50%;
+  background: #f6c1d9;
+  transform-origin: top;
+  transition: transform 0.6s;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+}
+
+.letter {
+  padding: 20px;
+  text-align: center;
+  font-family: 'Great Vibes', cursive;
+  font-size: 28px;
+  display: none;
+}
+
+.envelope.open .letter {
+  display: block;
+}
+
+/* ---------- WAX SEALS ---------- */
+.seal {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin: 10px auto;
+}
+
+.seal.red { background: #b11226; }
+.seal.gold { background: #d4af37; }
+.seal.pink { background: #e88bb5; }
+
+/* ---------- CONTROLS ---------- */
+.controls {
+  text-align: center;
+  margin: 20px;
+}
+
+input, button, select {
+  padding: 8px;
+  margin: 5px;
+  font-family: inherit;
+}
+
+/* ---------- GALLERY ---------- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 20px;
+}
+
+.gallery img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* ---------- FLORAL BORDERS ---------- */
+.border-roses { border: 10px solid pink; }
+.border-lilies { border: 10px solid lavender; }
+.border-daisies { border: 10px solid #fff3b0; }
+
+/* ---------- MAP ---------- */
+.map {
+  position: relative;
+  height: 300px;
+  margin: 20px;
+  background: url('https://i.imgur.com/6Z8FQYq.png') center/cover;
+  border-radius: 12px;
+}
+
+.pin {
+  position: absolute;
+  color: red;
+  font-size: 24px;
+}
+
+/* ---------- COUNTDOWN ---------- */
+#countdown {
+  font-size: 22px;
+  text-align: center;
+}
+
+/* ---------- MUSIC ---------- */
+.music-toggle {
+  position: fixed;
+  bottom: 15px;
+  right: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Happy Valentine’s Day 💖</h1>
+
+<div id="countdown"></div>
+
+<!-- ENVELOPE -->
+<div class="controls">
+  <input type="text" id="messageInput" placeholder="Type your message here">
+  <select id="sealSelect">
+    <option value="red">Red Wax</option>
+    <option value="gold">Gold Wax</option>
+    <option value="pink">Pink Wax</option>
+  </select>
+</div>
+
+<div class="envelope-container">
+  <div class="envelope" onclick="openEnvelope()">
+    <div class="flap"></div>
+    <div id="seal" class="seal red"></div>
+    <div id="letter" class="letter"></div>
+  </div>
+</div>
+
+<!-- POEM -->
+<div class="controls">
+  <button onclick="generatePoem()">Generate Secret Poem ✨</button>
+  <p id="poem"></p>
+</div>
+
+<!-- GALLERY -->
+<h2>📸 Cherished Memories</h2>
+<div class="controls">
+  <input type="file" multiple accept="image/*" onchange="loadImages(event)">
+  <select onchange="changeBorder(this.value)">
+    <option value="">No Border</option>
+    <option value="border-roses">Roses</option>
+    <option value="border-lilies">Lilies</option>
+    <option value="border-daisies">Daisies</option>
+  </select>
+</div>
+
+<div id="gallery" class="gallery"></div>
+
+<!-- MAP -->
+<h2>📍 Our Memory Map</h2>
+<div class="map" onclick="addPin(event)"></div>
+
+<!-- MUSIC -->
+<div class="music-toggle">
+  <button onclick="toggleMusic()">🎵 Music</button>
+</div>
+
+<audio id="music" loop>
+  <!-- Add your piano mp3 here -->
+  <!-- <source src="piano.mp3" type="audio/mpeg"> -->
+</audio>
+
+<script>
+/* FALLING HEARTS */
+setInterval(() => {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  heart.textContent = '❤';
+  heart.style.left = Math.random() * 100 + 'vw';
+  heart.style.animationDuration = 3 + Math.random() * 3 + 's';
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}, 300);
+
+/* ENVELOPE */
+function openEnvelope() {
+  const env = document.querySelector('.envelope');
+  const text = document.getElementById('messageInput').value;
+  env.classList.toggle('open');
+  document.getElementById('letter').textContent = text || 'With all my heart…';
+  document.getElementById('seal').className = 'seal ' + document.getElementById('sealSelect').value;
+}
+
+/* POEM */
+const poems = [
+  "Two hearts, one quiet promise, sealed in time.",
+  "Every memory blooms where you stand.",
+  "Love writes itself when we are together."
+];
+
+function generatePoem() {
+  document.getElementById('poem').textContent =
+    poems[Math.floor(Math.random() * poems.length)];
+}
+
+/* GALLERY */
+function loadImages(e) {
+  const gallery = document.getElementById('gallery');
+  [...e.target.files].forEach(file => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    gallery.appendChild(img);
+  });
+}
+
+function changeBorder(border) {
+  const gallery = document.getElementById('gallery');
+  gallery.className = 'gallery ' + border;
+}
+
+/* MAP */
+function addPin(e) {
+  const pin = document.createElement('div');
+  pin.className = 'pin';
+  pin.textContent = '📍';
+  pin.style.left = e.offsetX + 'px';
+  pin.style.top = e.offsetY + 'px';
+  e.currentTarget.appendChild(pin);
+}
+
+/* COUNTDOWN */
+const targetDate = new Date('February 14, 2026 00:00:00');
+setInterval(() => {
+  const now = new Date();
+  const diff = targetDate - now;
+  if (diff <= 0) {
+    document.getElementById('countdown').textContent = "💘 It's Valentine’s Day!";
+    return;
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  document.getElementById('countdown').textContent =
+    `${days} days until Valentine’s Day`;
+}, 1000);
+
+/* MUSIC */
+function toggleMusic() {
+  const music = document.getElementById('music');
+  music.paused ? music.play() : music.pause();
+}
+</script>
+
+</body>
+</html>
